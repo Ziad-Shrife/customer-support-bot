@@ -1,100 +1,94 @@
-# 🤖 AI Customer Support Bot - RAG System
+# AI Customer Support Bot
 
-نظام ذكاء اصطناعي متقدم لقراءة وفهم المستندات والإجابة على الأسئلة بدقة عالية.
+A document-grounded question-answering assistant built with Retrieval-Augmented Generation (RAG). Upload support documents, ask questions, and receive answers grounded in retrieved context with source references.
 
-## ✨ المميزات
+**Stack:** Python · FastAPI · Streamlit · Groq / Llama 3.3 70B · Sentence Transformers · ChromaDB
 
-- 📄 **دعم ملفات متعددة**: PDF, DOCX, TXT, XLSX
-- 🧠 **ذكاء اصطناعي متقدم**: يفهم السياق ويحلل البيانات
-- 🎯 **دقة عالية**: إجابات دقيقة مع مصادر موثقة
-- ⚡ **سريع**: استجابة في أقل من 2 ثانية
-- 🎨 **واجهة حديثة**: تصميم نظيف واحترافي
+[Arabic documentation](README_AR.md) · [Demo recording](Recording%202026-03-27%20050434.mp4)
 
-## 🚀 التشغيل السريع
+## Features
 
-### 1. تثبيت المكتبات
+- Ingest PDF, DOCX, TXT and XLSX documents.
+- Embed text and retrieve relevant document chunks from ChromaDB.
+- Generate grounded responses using an LLM through the Groq API.
+- Display source information and abstain when no suitable context is retrieved.
+- Expose a REST API and an interactive Streamlit interface.
+
+## Architecture
+
+```text
+Documents → parsing / chunking → embeddings → ChromaDB
+                                                ↓
+Question → semantic retrieval → context → Groq LLM → answer + sources
+                                                ↑
+                                     FastAPI / Streamlit
+```
+
+## Run locally
+
+### 1. Install dependencies
+
+Clone the repository and run from its root:
+
 ```bash
+git clone https://github.com/Ziad-Shrife/customer-support-bot.git
+cd customer-support-bot
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. تعيين مفتاح API
-```bash
+### 2. Configure the Groq API key
+
+Set the environment variable before starting the backend. Never commit real API keys.
+
+```powershell
 $env:GROQ_API_KEY="your_api_key_here"
 ```
-احصل على مفتاح مجاني من: https://console.groq.com/keys
 
-### 3. تشغيل Backend
+For macOS / Linux:
+
+```bash
+export GROQ_API_KEY="your_api_key_here"
+```
+
+### 3. Start the backend
+
 ```bash
 uvicorn backend.main:app --reload --port 8000
 ```
 
-### 4. تشغيل Frontend (نافذة جديدة)
+API documentation: http://localhost:8000/docs
+
+### 4. Start the frontend in another terminal
+
+Activate the same virtual environment, then run:
+
 ```bash
 streamlit run frontend/app.py
 ```
 
-### 5. افتح المتصفح
-http://localhost:8501
+Open http://localhost:8501, upload a document, and ask a question about it.
 
-## 📖 الاستخدام
+## API overview
 
-1. ارفع ملف (PDF, Excel, Word, TXT)
-2. اسأل أي سؤال عن المحتوى
-3. احصل على إجابة دقيقة مع المصادر
+| Endpoint | Purpose |
+| --- | --- |
+| `/health` | Backend health check |
+| `/test-llm` | Check LLM connectivity |
+| `/ingest` | Upload and index documents |
+| `/ask` | Retrieve context and generate answers |
+| `/reset` | Reset the local document index |
 
-## 🛠️ التقنيات
+## Evaluation & next steps
 
-- **Backend**: FastAPI + Python
-- **AI**: Groq (Llama 3.3 70B)
-- **Vector DB**: ChromaDB
-- **Frontend**: Streamlit
-- **Embeddings**: Sentence Transformers
+This repository is a local portfolio prototype, not a production service. It does not yet establish a standardized retrieval accuracy or response latency benchmark. Planned improvements:
 
-## 📚 التوثيق
+- Build a labeled document Q&A evaluation set and measure retrieval recall, answer faithfulness and abstention.
+- Add repeatable automated tests, latency reporting and CI.
+- Improve upload validation, authentication, document isolation and deployment configuration.
 
-- **START_HERE.md** - دليل التشغيل الكامل
-- **config.py** - الإعدادات
+## What this project demonstrates
 
-## 🎯 أمثلة
-
-### للمستندات:
-```
-What is this document about?
-Summarize the main points
-```
-
-### للبيانات (Excel):
-```
-How many transactions are fraud?
-What is the highest amount?
-```
-
-## ⚙️ الإعدادات
-
-عدّل `backend/rag/indexer.py`:
-```python
-SIMILARITY_THRESHOLD = 0.15  # عتبة التشابه
-```
-
-عدّل `backend/main.py`:
-```python
-top_k=5  # عدد النتائج
-```
-
-## 🔧 حل المشاكل
-
-راجع **START_HERE.md** للحلول الكاملة.
-
-## 📝 المتطلبات
-
-- Python 3.10+
-- مفتاح Groq API (مجاني)
-- 2GB RAM
-
-## 📞 الدعم
-
-للمساعدة، راجع **START_HERE.md**
-
----
-
-**النظام جاهز للاستخدام! 🎉**
+Document ingestion, semantic search, LLM integration, RAG orchestration and Python API/UI development in one end-to-end application.
